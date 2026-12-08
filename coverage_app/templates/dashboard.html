@@ -14,37 +14,62 @@
     />
 
     <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
-    <script>
-    console.log("MapLibre loaded:", typeof maplibregl);
+    <script src="{% static 'coverage_app/js/dashboard.js' %}" defer></script>
 
-    if (typeof maplibregl === "undefined") {
-        console.error("MapLibre library did not load!");
-    }
-    </script>
 </head>
 
 <body>
 
-    <h1>PRT Route Coverage Dashboard</h1>
+    <div class="dashboard-header">
+    <h1>PRT Route Coverage Analysis</h1>
+    <p>Bus Route Coverage and Roadway Condition Monitoring</p>
     <a href="{% url 'upload_data' %}">
         Upload New Data
     </a>
+    </div>
 
     {% if upload %}
 
-    <div class="dashboard">
-        <h3>Total Routes</h3>
-        <h1>{{ results.total_routes }}</h1>
+    <div class="intro-text">
+        <p>The City of Pittsburgh is facing budget challenges with over $16 billion each year spent on resurfacing projects without addressing the fact that nearly a third of all streets are rated as in poor condition. The city can invest in providing gradual maintenance and monitoring programs to save costs, increase the lifespan of infrastructure, and keep the city safe and moving. However, with little additional budget to deploy dedicated monitoring vehicles, there is an opportunity to utilize existing public bus infrastructure to passively scan city streets without changing the number of vehicles on the road. This study searches to address which bus routes would be the best first choice for a pilot mobile scanning device program, ranking factors including route mileage, roadway demand, and lack of overlap with other bus routes. The top selected bus routes can then be tested against historic 311 calls relevant to road infrastructure, confirming the effectiveness of this program. The model can also be used to test the feasibility of attaching scanning devices to all public buses in the city of Pittsburgh and calculating how successful they would be in capturing reported 311 incidents.
+        </p>
     </div>
 
-    <div class="card">
-        <h3>Average Route Score</h3>
-        <h1>{{ results.average_score|floatformat:2 }}</h1>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Routes</h3>
+            <p>{{ results.total_routes }}</p>
+            <h4>All PRT Bus Routes in 2026</h4>
+            
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Miles</h3>
+            <p>{{ results.total_miles|floatformat:2 }}</p>
+            <h4>Total PRT Bus Mileage</h4>
+            
+        </div>
+
+        <div class="stat-card">
+            <h3>Total 311 Calls</h3>
+            <p>{{ results.num_of_calls|floatformat:0 }}</p>
+            <h4>Total 311 Calls in 2026</h4>
+            
+        </div>
+
+        <div class="stat-card">
+            <h3>Average Route Score</h3>
+            <p>{{ results.average_score|floatformat:2 }}</p>
+            <h4>Weighted Mileage of Bus Route / Uniqueness</h4>
+            
+        </div>
     </div>
   
-    <div class="card map">
+    {{ route_geojson|json_script:"route-data" }}
+
+    <div class="dashboard-section">
         <h2>Interctive Route Map</h2>
-        <div id="map" style="width:100%;height:600px;"></div>
+        <div id="map"></div>
     </div>
 
     {{ route_geojson|json_script:"route-data" }}
@@ -55,6 +80,9 @@
         <canvas id="routeChart"></canvas>
     </div>
 
+    <div class="intro-text">
+        <p>The following table explores the best bus routes to equip mobile sensors for road deterioration modeling. Each route obtains a score by multiplying the route's mileage by its average roadway demand, divided by a factor of how unique the route is to expand a greater proportion of road network coverage with mobile scanners. Finally, the number of 311 calls accounted for by each bus route is counted in the final column to the right.</p>
+    </div>
     <div class="card">
         <h2>Route Statistics</h2>
 
@@ -70,6 +98,7 @@
             <tr>
                 <td>{{ route.route_code }}</td>
                 <td>{{ route.route_score|floatformat:2 }}</td>
+                <td>{{ route.route_miles|floatformat:1 }}</td>
                 <td>{{ route.num_of_calls }}</td>
             </tr>
             {% endfor %}
