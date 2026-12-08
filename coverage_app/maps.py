@@ -1,11 +1,13 @@
-import folium
+import json
 import geopandas as gpd
 
-def create_route_map(geojson_path):
+def load_route_geojson(geojson_path):
 
     gdf = gpd.read_file(geojson_path)
 
     gdf = gdf.to_crs(epsg=4326)
+
+    return json.loads(gdf.to_json())
 
     bounds = gdf.total_bounds
 

@@ -1,14 +1,26 @@
 <!DOCTYPE html>
 <html>
-
+    
 <head>
     <title>PRT Route Coverage</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="'styles.css">
+    
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'coverage_app/style.css' %}">
+    
     <link
-        href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css"
-        rel="stylesheet"/>
-    <script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css"
+    />
+
+    <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+    <script>
+    console.log("MapLibre loaded:", typeof maplibregl);
+
+    if (typeof maplibregl === "undefined") {
+        console.error("MapLibre library did not load!");
+    }
+    </script>
 </head>
 
 <body>
@@ -20,7 +32,7 @@
 
     {% if upload %}
 
-    <div class="'dashboard">
+    <div class="dashboard">
         <h3>Total Routes</h3>
         <h1>{{ results.total_routes }}</h1>
     </div>
@@ -30,7 +42,7 @@
         <h1>{{ results.average_score|floatformat:2 }}</h1>
     </div>
   
-    <div class=""card map">
+    <div class="card map">
         <h2>Interctive Route Map</h2>
         <div id="map" style="width:100%;height:600px;"></div>
     </div>
@@ -67,7 +79,7 @@
     </div>
 
     {{ chart_labels|json_script:"chart-labels" }}
-    {{ chart_scores|json_script:"chart-scores "}}
+    {{ chart_scores|json_script:"chart-scores"}}
 
     <script>
 
@@ -95,48 +107,99 @@
 
     </script>
 
-    <script>
-
-    const map = new maplibregl.Map({
-
-        container: 'map',
-
-        style: 'https://tiles.openfreemap.org/styles/liberty',
-
-        center: [-80.0, 40.44],
-
-        zoom: 11
-
-    });
-
-    map.addControl(
-        new maplibregl.NavigationControl()
+   <script>
+    // Read the GeoJSON Django passed into the page
+    const routeData = JSON.parse(
+        document.getElementById('route-data').textContent
     );
 
-    map.on('load', function() {
+    console.log('GeoJSON received:', routeData);
 
-        const routeData = JSON.parse(
-            document.getElementById('route-data').textContent
-        );
+    // Check whether GeoJSON contains features
+    if (!routeData.features || routeData.features.length === 0) {
+        console.error('GeoJSON has no features!');
+    } else {
+        console.log('Number of features:', routeData.features.length);
+        console.log('First feature:', routeData.features[0]);
+    }
 
-        map.addSource('prt-routes', {
-            type: 'geojson',
-            data: routeData
-        });
-
-        map.addLayer({
-            id: 'prt-route-lines',
-            type: 'line',
-            source: 'prt-routes',
-
-            paint: {
-                'line-color': '#2563eb',
-                'line-width': 3
-            }
-        });
-
+    // Initialize MapLibre
+    const map = new maplibregl.Map({
+        container: 'map',
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: [-80.0, 40.44],
+        zoom: 11
     });
 
+    map.addControl(new maplibregl.NavigationControl());
+
+    // Report map errors
+    map.on('error', function(e) {
+        console.error('MapLibre error:', e.error || e);
+    });
+
+    map.on('load', function() {
+        console.log('Map style loaded successfully!');
+
+        // Add the GeoJSON data
+        map.addSource('prt-routes', {
+        type: 'geojson',
+        data: routeData
+        });
+
+        // Draw route coverage polygons
+        map.addLayer({
+        id: 'prt-route-fill',
+        type: 'fill',
+        source: 'prt-routes',
+        paint: {
+            'fill-color': '#2563eb',
+            'fill-opacity': 0.4
+        }
+        });
+
+        // Draw polygon outlines
+        map.addLayer({
+        id: 'prt-route-outline',
+        type: 'line',
+        source: 'prt-routes',
+        paint: {
+            'line-color': '#1e40af',
+            'line-width': 2
+        }
+        });
+
+        console.log('Route layers added!');
+
+        // Calculate the bounds of all GeoJSON coordinates
+        const bounds = new maplibregl.LngLatBounds();
+
+        function addCoordinatesToBounds(coords) {
+        if (
+            Array.isArray(coords) &&
+            typeof coords[0] === 'number' &&
+            typeof coords[1] === 'number'
+        ) {
+            bounds.extend(coords);
+        } else if (Array.isArray(coords)) {
+            coords.forEach(addCoordinatesToBounds);
+        }
+        }
+
+        if (routeData.features) {
+        routeData.features.forEach(feature => {
+            if (feature.geometry && feature.geometry.coordinates) {
+            addCoordinatesToBounds(feature.geometry.coordinates);
+            }
+        });
+        }
+
+        if (!bounds.isEmpty()) {
+        map.fitBounds(bounds, { padding: 40, maxZoom: 13 });
+        } else {
+        console.error('Could not calculate map bounds.');
+        }
+    });
     </script>
     {% else %}
 
@@ -148,7 +211,7 @@
 
     {% endif %}
 
-    <a href=""{% url 'export_excel' %}>
+    <a href="{% url 'export_excel' %}">
         Export Excel Data
     </a>
 </body>

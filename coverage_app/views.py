@@ -1,5 +1,5 @@
-import random
-import json
+import random, json
+import geopandas as gpd
 import pandas as pd
 
 from django.shortcuts import render, redirect, get_object_or_404
@@ -8,7 +8,7 @@ from django.contrib import messages
 from .models import DataUpload, AnalysisSubmission
 from .forms import DataUploadForm, AnalysisSubmissionForm
 from .analysis import analyze_routes
-from .maps import create_route_map
+from .maps import load_route_geojson
 
 from django.http import HttpResponse, JsonResponse
 from io import BytesIO
@@ -29,10 +29,10 @@ def dashboard(request):
 
    results = analyze_routes(df)
 
-   with open(upload.geojson_file.path) as f:
-       route_geojson = json.load(f)
-
    
+   route_geojson = load_route_geojson(
+       upload.geojson_file.path
+   )
    #route_map = create_route_map(
       #upload.geojson_file.path
    #)
@@ -50,7 +50,8 @@ def dashboard(request):
    context = {
       "upload": upload,
       "results": results,
-      #"route_map": route_map._repr_html_(),
+      #"route_map"
+      #: route_map._repr_html_(),
       "route_geojson": route_geojson,
       "chart_labels": chart_labels,
       "chart_scores": chart_scores,
@@ -111,7 +112,7 @@ def export_excel(request):
         )
     )
 
-    response['Content=Disposition'] = (
+    response['Content-Disposition'] = (
         'attachment; filename="prt_route_analysis.xlsx"'
     )
 
