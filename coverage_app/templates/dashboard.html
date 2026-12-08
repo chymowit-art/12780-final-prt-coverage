@@ -5,6 +5,10 @@
     <title>PRT Route Coverage</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="'styles.css">
+    <link
+        href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css"
+        rel="stylesheet"/>
+    <script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
 </head>
 
 <body>
@@ -25,12 +29,13 @@
         <h3>Average Route Score</h3>
         <h1>{{ results.average_score|floatformat:2 }}</h1>
     </div>
-
+  
     <div class=""card map">
         <h2>Interctive Route Map</h2>
-
-        {{ route_map|safe }}
+        <div id="map" style="width:100%;height:600px;"></div>
     </div>
+
+    {{ route_geojson|json_script:"route-data" }}
 
     <div class="card">
         <h2>Route Comparison</h2>
@@ -90,6 +95,49 @@
 
     </script>
 
+    <script>
+
+    const map = new maplibregl.Map({
+
+        container: 'map',
+
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+
+        center: [-80.0, 40.44],
+
+        zoom: 11
+
+    });
+
+    map.addControl(
+        new maplibregl.NavigationControl()
+    );
+
+    map.on('load', function() {
+
+        const routeData = JSON.parse(
+            document.getElementById('route-data').textContent
+        );
+
+        map.addSource('prt-routes', {
+            type: 'geojson',
+            data: routeData
+        });
+
+        map.addLayer({
+            id: 'prt-route-lines',
+            type: 'line',
+            source: 'prt-routes',
+
+            paint: {
+                'line-color': '#2563eb',
+                'line-width': 3
+            }
+        });
+
+    });
+
+    </script>
     {% else %}
 
     <h2>No data uploaded yet.</h2>

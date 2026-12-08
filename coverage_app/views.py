@@ -1,4 +1,5 @@
 import random
+import json
 import pandas as pd
 
 from django.shortcuts import render, redirect, get_object_or_404
@@ -28,9 +29,13 @@ def dashboard(request):
 
    results = analyze_routes(df)
 
-   route_map = create_route_map(
-      upload.geojson_file.path
-   )
+   with open(upload.geojson_file.path) as f:
+       route_geojson = json.load(f)
+
+   
+   #route_map = create_route_map(
+      #upload.geojson_file.path
+   #)
 
    chart_labels = (
       results["route_summary"]["route_code"].tolist()
@@ -45,7 +50,8 @@ def dashboard(request):
    context = {
       "upload": upload,
       "results": results,
-      "route_map": route_map._repr_html_(),
+      #"route_map": route_map._repr_html_(),
+      "route_geojson": route_geojson,
       "chart_labels": chart_labels,
       "chart_scores": chart_scores,
    }
