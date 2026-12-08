@@ -12,7 +12,7 @@ class DataUpload(models.Model):
         upload_to='route_data/'
     )
 
-    uploaded_at = models.DataTimeField(
+    uploaded_at = models.DateTimeField(
         auto_now_add=True
     )
 
