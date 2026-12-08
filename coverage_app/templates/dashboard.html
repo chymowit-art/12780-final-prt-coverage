@@ -20,14 +20,23 @@
 
 <body>
 
+{% if messages %}
+    {% for message in messages %}
+        <div class="dashboard-card">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
     <div class="dashboard-header">
     <h1>PRT Route Coverage Analysis</h1>
     <p>Bus Route Coverage and Roadway Condition Monitoring</p>
-    </div>
+    
     <div class="button">
         <a href="{% url 'upload_data' %}">
         Upload New Data
         </a>
+    </div>
     </div>
 
     {% if upload %}
@@ -66,6 +75,84 @@
             
         </div>
     </div>
+
+    <section class="dashboard-section">
+
+    <div class="dashboard-card">
+        <h2>Submit Route Analysis</h2>
+
+        <form method="POST" action="{% url 'add_submission' %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ submission_form.route_code.id_for_label }}">
+                    Route Code
+                </label>
+                {{ submission_form.route_code }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ submission_form.comments.id_for_label }}">
+                    Comments
+                </label>
+                {{ submission_form.comments }}
+            </div>
+
+            <button type="submit" class="submit-button">
+                Add Submission
+            </button>
+        </form>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Previous Analysis Submissions</h2>
+
+        {% if submissions %}
+            <div class="table-wrapper">
+                <table class="submission-table">
+                    <thead>
+                        <tr>
+                            <th>Route Code</th>
+                            <th>Comments</th>
+                            <th>Date Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for submission in submissions %}
+                        <tr>
+                            <td>{{ submission.route_code }}</td>
+                            <td>{{ submission.comments|default:"—" }}</td>
+                            <td>{{ submission.submitted_at|date:"M d, Y H:i" }}</td>
+                            <td class="action-buttons">
+
+                                <a href="{% url 'edit_submission' submission.id %}"
+                                   class="edit-button">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'delete_submission' submission.id %}"
+                                      onsubmit="return confirm('Delete this submission?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="delete-button">
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No analysis submissions yet.</p>
+        {% endif %}
+    </div>
+
+</section>
   
     {{ route_geojson|json_script:"route-data" }}
 

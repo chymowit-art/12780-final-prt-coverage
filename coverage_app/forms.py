@@ -22,3 +22,16 @@ class AnalysisSubmissionForm(forms.ModelForm):
             "route_code",
             "comments"
         ]
+
+        widgets = {
+            "route_code": forms.TextInput(attrs={
+                "class": "form-input",
+                "placeholder": "Enter PRT route code"
+            }),
+            "comments": forms.Textarea(attrs={
+                "class": "form-input",
+                "placeholder": "Enter analysis comments...",
+                "rows": 3
+            })
+        }
+

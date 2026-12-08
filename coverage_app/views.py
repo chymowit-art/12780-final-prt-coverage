@@ -10,7 +10,9 @@ from .forms import DataUploadForm, AnalysisSubmissionForm
 from .analysis import analyze_routes
 from .maps import load_route_geojson
 
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, Http404
+from django.contrib import messages
+from openpyxl import load_workbook
 from io import BytesIO
 
 def dashboard(request):
@@ -18,11 +20,19 @@ def dashboard(request):
       "-uploaded_at"
    ).first()
 
+   submissions = AnalysisSubmission.objects.order_by("-submitted_at").first()
+
+   context = {
+      "upload": upload,
+      "submissions": submissions,
+      "submission_form": AnalysisSubmissionForm(),
+   }
+
    if not upload:
       return render(
          request,
          "dashboard.html",
-         {"upload": None}
+         context
       )
    
    df = pd.read_excel(upload.excel_file.path)
@@ -117,46 +127,56 @@ def export_excel(request):
     )
 
     return response
-'''
-def hello(request):
-   #return HttpResponse("Hello World from PIT Airport Train App!")
 
-def facts_json(request):
-   data = list(PITAirportTrainFact.objects.values())
-   return JsonResponse(data, safe=False)
+def add_submission(request):
+   if request.method == "POST":
+      form = AnalysisSubmissionForm(request.POST)
 
+      if form.is_valid():
+         form.save()
+         messages.success(request,"Analysis submission added successfully.")
+         return redirect('dashboard')
+   else:
+      form = AnalysisSubmissionForm()
 
-
-def random_fact_page(request):
-   facts = PITAirportTrainFact.objects.all()
-   if not facts.exists():
-       return HttpResponse("No fun facts yet!", status=404)
-
-   fact = random.choice(facts)
-   return render(request, "random_fact_page.html", {"fact": fact})
-
-def random_fact_json(request):
-   facts = PITAirportTrainFact.objects.all()
-   if not facts.exists():
-       return JsonResponse({"error": "No fun facts found"}, status=404)
-  
-   fact = random.choice(facts)
-   return JsonResponse({
-       "id": fact.id,
-       "fun_fact": fact.funFact,
-       "date_added": fact.dateAdded,
+   return render(request, "submission_form.html", {
+      "form":form,
+      "heading": "Add Analysis Submission"
    })
 
-def facts_chart(request):
-   rows = (
-      PITAirportTrainFact.objects
-      .values('dateAdded')
-      .annotate(count=Count('id'))
-      .order_by('dateAdded')
+def edit_submission(request, submission_id):
+   submission = get_object_or_404(
+      AnalysisSubmission,
+      id=submission_id
    )
-   chart_data = {
-      "labels" : [row["dateAdded"].isoformat() for row in rows],
-      "counts": [row["count"] for row in rows],          
-   }
-   return render(request, "facts-chart.html", {"chart_data":chart_data})
-'''
+
+   if request.method == "POST":
+      form = AnalysisSubmissionForm(
+         request.POST,
+         instance=submission
+      )
+
+      if form.is_valid():
+         form.save()
+         messages.success(request, "Submission updated successfully.")
+         return redirect('dashboard')
+      else:
+         form = AnalysisSubmissionForm(instance=submission)
+
+      return render(request, "submission_form.html", {
+         "form":form,
+         "heading": "Edit Analysis Submission"
+      })
+
+def delete_submission(request, submission_id):
+   submission = get_object_or_404(
+      AnalysisSubmission,
+      id=submission_id
+   )
+
+   if request.method == "POST":
+      submission.delete()
+      messages.success(request, "Submission deleted successfully.")
+
+   return redirect('dashboard')
+      
