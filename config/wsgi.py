@@ -1,5 +1,5 @@
 """
-WSGI config for helloworld project.
+WSGI config for PRT Bus Coverage project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 
