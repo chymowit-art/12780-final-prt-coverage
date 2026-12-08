@@ -52,7 +52,7 @@
             {% for route in results.route_summary.itertuples %}
             <tr>
                 <td>{{ route.route_code }}</td>
-                <td>{{ route.route_score|floatormat:2 }}</td>
+                <td>{{ route.route_score|floatformat:2 }}</td>
                 <td>{{ route.num_of_calls }}</td>
             </tr>
             {% endfor %}

@@ -18,7 +18,7 @@ def analyze_routes(df):
 
     total_miles = df['Miles'].sum()
 
-    num_of_calls = df['Join_Count'].mean()
+    num_of_calls = df['Join_Count'].sum(min_count=1)
 
     route_summary = df.groupby(
         "route_code"
@@ -28,4 +28,19 @@ def analyze_routes(df):
         route_score=('RouteScore','mean'),
         route_miles=('Miles','first'),
         num_of_calls=('Join_Count','mean')
+    ).reset_index()
+
+    route_summary = route_summary.sort_values(
+        by="route_score",
+        ascending=False
     )
+
+
+    return {
+        "total_routes": total_routes,
+        "total_records": total_records,
+        "average_score": average_score,
+        "total_miles": total_miles,
+        "num_of_calls": num_of_calls,
+        "route_summary": route_summary
+    }

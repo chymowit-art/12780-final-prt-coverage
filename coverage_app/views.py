@@ -4,8 +4,8 @@ import pandas as pd
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 
-from .models import DataUpload
-from .forms import DataUploadForm
+from .models import DataUpload, AnalysisSubmission
+from .forms import DataUploadForm, AnalysisSubmissionForm
 from .analysis import analyze_routes
 from .maps import create_route_map
 
@@ -20,7 +20,7 @@ def dashboard(request):
    if not upload:
       return render(
          request,
-         "coverage_app/dashboard.html",
+         "dashboard.html",
          {"upload": None}
       )
    
@@ -34,10 +34,12 @@ def dashboard(request):
 
    chart_labels = (
       results["route_summary"]["route_code"].tolist()
+
    )
 
    chart_scores = (
       results["route_summary"]["route_score"].fillna(0).tolist()
+
    )
 
    context = {
@@ -50,7 +52,7 @@ def dashboard(request):
 
    return render(
       request,
-      "coverage_app/dashboard.html",
+      "dashboard.html",
       context
    )
 
@@ -80,7 +82,7 @@ def upload_data(request):
 
     return render(
         request,
-        "coverage_app/upload.html",
+        "upload.html",
         {"form": form}
     )
 
