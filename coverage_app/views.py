@@ -1,18 +1,116 @@
-from django.shortcuts import render
-
-# Create your views here.
-
-from django.http import HttpResponse, JsonResponse
-from .models import BusRoutes
-
 import random
-from django.http import HttpResponse, JsonResponse
-from .models import PITAirportTrainFact
-from django.shortcuts import get_object_or_404, render
-from django.db.models import Count
+import pandas as pd
 
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+
+from .models import DataUpload
+from .forms import DataUploadForm
+from .analysis import analyze_routes
+from .maps import create_route_map
+
+from django.http import HttpResponse, JsonResponse
+from io import BytesIO
+
+def dashboard(request):
+   upload = DataUpload.objects.order_by(
+      "-uploaded_at"
+   ).first()
+
+   if not upload:
+      return render(
+         request,
+         "coverage_app/dashboard.html",
+         {"upload": None}
+      )
+   
+   df = pd.read_excel(upload.excel_file.path)
+
+   results = analyze_routes(df)
+
+   route_map = create_route_map(
+      upload.geojson_file.path
+   )
+
+   chart_labels = (
+      results["route_summary"]["route_code"].tolist()
+   )
+
+   chart_scores = (
+      results["route_summary"]["route_score"].fillna(0).tolist()
+   )
+
+   context = {
+      "upload": upload,
+      "results": results,
+      "route_map": route_map._repr_html_(),
+      "chart_labels": chart_labels,
+      "chart_scores": chart_scores,
+   }
+
+   return render(
+      request,
+      "coverage_app/dashboard.html",
+      context
+   )
+
+def upload_data(request):
+
+    if request.method == "POST":
+
+        form = DataUploadForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "GIS data successfully uploaded!"
+            )
+
+            return redirect("dashboard")
+
+    else:
+
+        form = DataUploadForm()
+
+    return render(
+        request,
+        "coverage_app/upload.html",
+        {"form": form}
+    )
+
+def export_excel(request):
+    upload = DataUpload.objects.latest("uploaded_at")
+    df = pd.read_excel(upload.excel_file.path)
+    output = BytesIO()
+
+    df.to_excel(
+        output,
+        index=False,
+        engine='openpyxl'
+    )
+    output.seek(0)
+    response = HttpResponse(
+        output.getvalue(),
+        content_type=(
+            "application.vnd.openxmlformats-officedocument."
+            "spreadsheetml.sheet"
+        )
+    )
+
+    response['Content=Disposition'] = (
+        'attachment; filename="prt_route_analysis.xlsx"'
+    )
+
+    return response
+'''
 def hello(request):
-   return HttpResponse("Hello World from PIT Airport Train App!")
+   #return HttpResponse("Hello World from PIT Airport Train App!")
 
 def facts_json(request):
    data = list(PITAirportTrainFact.objects.values())
@@ -52,3 +150,4 @@ def facts_chart(request):
       "counts": [row["count"] for row in rows],          
    }
    return render(request, "facts-chart.html", {"chart_data":chart_data})
+'''

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<body>
+
+<h1>Upload PRT Route Data</h1>
+
+<form method="POST" enctype="multipart/form-data">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Upload Data
+    </button>
+</form>
+
+<a href="{% url 'dashboard' %}">
+    Return to Dasboard
+</a>
+</body>
+</head>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PRT Route Coverage</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="'styles.css">
+</head>
+
+<body>
+
+    <h1>PRT Route Coverage Dashboard</h1>
+    <a href="{% url 'upload_data' %}">
+        Upload New Data
+    </a>
+
+    {% if upload %}
+
+    <div class="'dashboard">
+        <h3>Total Routes</h3>
+        <h1>{{ results.total_routes }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Average Route Score</h3>
+        <h1>{{ results.average_score|floatformat:2 }}</h1>
+    </div>
+
+    <div class=""card map">
+        <h2>Interctive Route Map</h2>
+
+        {{ route_map|safe }}
+    </div>
+
+    <div class="card">
+        <h2>Route Comparison</h2>
+
+        <canvas id="routeChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Route Statistics</h2>
+
+        <table>
+            <tr>
+                <th>Route</th>
+                <th>Score</th>
+                <th>Miles</th>
+                <th>Number of 311 Calls</th>
+            </tr>
+
+            {% for route in results.route_summary.itertuples %}
+            <tr>
+                <td>{{ route.route_code }}</td>
+                <td>{{ route.route_score|floatormat:2 }}</td>
+                <td>{{ route.num_of_calls }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+
+    </div>
+
+    {{ chart_labels|json_script:"chart-labels" }}
+    {{ chart_scores|json_script:"chart-scores "}}
+
+    <script>
+
+        const labels = JSON.parse(
+            document.getElementById("chart-labels").textContent
+        );
+
+        const scores = JSON.parse(
+            document.getElementById("chart-scores").textContent
+        );
+
+        new Chart(
+            document.getElementById("routeChart"),
+            {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Route Score",
+                        data: scores
+                    }]
+                }
+            }
+        );
+
+    </script>
+
+    {% else %}
+
+    <h2>No data uploaded yet.</h2>
+
+    <a href="{% url 'upload_data' %}">
+        Upload your first dataset
+    </a>
+
+    {% endif %}
+
+    <a href=""{% url 'export_excel' %}>
+        Export Excel Data
+    </a>
+</body>
+</html>
