@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
     
@@ -76,92 +77,119 @@
         </div>
     </div>
 
-    <section class="dashboard-section">
+<section class="submission-section">
 
-    <div class="dashboard-card">
-        <h2>Submit Route Analysis</h2>
+    <h2 class="section-title">Route Management</h2>
 
-        <form method="POST" action="{% url 'add_submission' %}">
-            {% csrf_token %}
+    <div class="management-panel">
 
-            <div class="form-group">
-                <label for="{{ submission_form.route_code.id_for_label }}">
-                    Route Code
-                </label>
-                {{ submission_form.route_code }}
-            </div>
+        <!-- ADD ROUTE -->
+        <div class="route-form-panel">
+            <h3>Add a Route</h3>
 
-            <div class="form-group">
-                <label for="{{ submission_form.comments.id_for_label }}">
-                    Comments
-                </label>
-                {{ submission_form.comments }}
-            </div>
+            <form method="POST" action="{% url 'manage_submissions' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
 
-            <button type="submit" class="submit-button">
-                Add Submission
-            </button>
-        </form>
-    </div>
+                <div class="form-field">
+                    <label for="add-route-code">Route Code</label>
+                    <input id="add-route-code" type="text"
+                           name="route_code" required>
+                </div>
 
-    <div class="dashboard-card">
-        <h2>Previous Analysis Submissions</h2>
+                <div class="form-field">
+                    <label for="add-route-name">Route Name</label>
+                    <input id="add-route-name" type="text"
+                           name="route_name" required>
+                </div>
 
-        {% if submissions %}
-            <div class="table-wrapper">
-                <table class="submission-table">
-                    <thead>
-                        <tr>
-                            <th>Route Code</th>
-                            <th>Comments</th>
-                            <th>Date Submitted</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
+                <div class="form-field">
+                    <label for="add-direction">Direction</label>
+                    <input id="add-direction" type="text"
+                           name="direction">
+                </div>
 
-                    <tbody>
-                        {% for submission in submissions %}
-                        <tr>
-                            <td>{{ submission.route_code }}</td>
-                            <td>{{ submission.comments|default:"—" }}</td>
-                            <td>{{ submission.submitted_at|date:"M d, Y H:i" }}</td>
-                            <td class="action-buttons">
+                <div class="form-field">
+                    <label for="add-join-count">311 Calls</label>
+                    <input id="add-join-count" type="number"
+                           step="any" name="Join_Count">
+                </div>
 
-                                <a href="{% url 'edit_submission' submission.id %}"
-                                   class="edit-button">
-                                    Edit
-                                </a>
+                <div class="form-field">
+                    <label for="add-miles">Miles</label>
+                    <input id="add-miles" type="number"
+                           step="any" name="Miles">
+                </div>
 
-                                <form method="POST"
-                                      action="{% url 'delete_submission' submission.id %}"
-                                      onsubmit="return confirm('Delete this submission?');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="delete-button">
-                                        Delete
-                                    </button>
-                                </form>
+                <div class="form-field">
+                    <label for="add-route-score">Route Score</label>
+                    <input id="add-route-score" type="number"
+                           step="any" name="RouteScore">
+                </div>
 
-                            </td>
-                        </tr>
+                <button type="submit" class="action-button">
+                    Add Route
+                </button>
+            </form>
+        </div>
+
+        <div class="management-divider"></div>
+
+        <!-- DELETE ROUTE -->
+        <div class="route-form-panel delete-panel">
+            <h3>Delete a Route</h3>
+
+            <p class="form-description">
+                Remove every record associated with a selected route number,
+                including both inbound and outbound directions.
+            </p>
+
+            <form method="POST"
+                  action="{% url 'manage_submissions' %}"
+                  onsubmit="return confirm('Delete every record for this route number? This cannot be undone.');">
+
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+
+                <div class="form-field">
+                    <label for="delete-route-code">
+                        Select Route Number
+                    </label>
+
+                    <select id="delete-route-code"
+                            name="route_code" required>
+
+                        <option value="">Choose a route</option>
+
+                        {% for route in route_numbers %}
+                            <option value="{{ route }}">{{ route }}</option>
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <p>No analysis submissions yet.</p>
-        {% endif %}
-    </div>
 
+                    </select>
+                </div>
+
+                <button type="submit"
+                        class="action-button danger-button">
+                    Delete All Records for Route
+                </button>
+            </form>
+
+            <p class="warning-text">
+                Deleting a route number permanently removes all matching
+                spreadsheet rows.
+            </p>
+        </div>
+
+    </div>
 </section>
-  
+
     {{ route_geojson|json_script:"route-data" }}
 
-    <div class="dashboard-section">
-        <h2>Interctive Route Map</h2>
+
+    <section class="map-section">
+        <h2>PRT Route Map</h2>
         <div id="map"></div>
-    </div>
-
-    {{ route_geojson|json_script:"route-data" }}
+    </section>
 
     <div class="card">
         <h2>Route Comparison</h2>

@@ -197,125 +197,15 @@ td {
 .map{
     grid-column: span 2;
 }
-
-iframe{
+.submission-section {
     width: 100%;
-    height: 500px;
-    border: none;
-}
-
-#map {
-    width: 100%;
-    height: 600px;
-    min-height: 600px;
-    position: relative;
-    overflow: hidden;
-}
-
-.card.map {
-    width: 100%;
-    margin: 20px 0;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 18px;
-}
-
-.form-group label {
-    font-weight: 600;
-    color: rgb(51, 65, 85);
-}
-
-.form-input {
-    width: 100%;
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 30px;
+    text-align: center;
     box-sizing: border-box;
-    padding: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 15px;
 }
 
-.form-input:focus {
-    outline: none;
-    border-color: rgb(37, 99, 235);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-/* Buttons */
-.submit-button,
-.edit-button,
-.delete-button,
-.cancel-button {
-    display: inline-block;
-    padding: 9px 16px;
-    border: none;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.submit-button {
-    background: #2563eb;
-    color: white;
-}
-
-.edit-button {
-    background: #e0edff;
-    color: #1d4ed8;
-}
-
-.delete-button {
-    background: #fee2e2;
-    color: #b91c1c;
-}
-
-.cancel-button {
-    background: #e2e8f0;
-    color: #334155;
-}
-
-.table-wrapper {
-    overflow-x: auto;
-}
-
-.submission-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-}
-
-.submission-table th,
-.submission-table td {
-    padding: 14px;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.submission-table th {
-    background: #f8fafc;
-    color: #475569;
-}
-
-.submission-table tr:hover {
-    background: #f8fafc;
-}
-
-.action-buttons {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.action-buttons form {
-    margin: 0;
-}
-
-.form-page {
-    max-width: 650px;
-    margin: 50px auto;
+.form-field {
+    padding: 20px;
 }

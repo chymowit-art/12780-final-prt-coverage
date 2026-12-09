@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ heading }}</title>
+    <link rel="stylesheet"
+          href="{% static 'coverage_app/style.css' %}">
+</head>
+
+<body>
+
+    <div class="dashboard-card form-page">
+        <h1>{{ heading }}</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="submit-button">
+                Save Submission
+            </button>
+
+            <a href="{% url 'dashboard' %}" class="cancel-button">
+                Cancel
+            </a>
+        </form>
+    </div>
+
+</body>
+</html>
